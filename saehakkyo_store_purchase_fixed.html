@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>새학교 스토어</title>
+<style>
+:root{--ink:#172033;--muted:#7c879b;--line:#e9edf4;--blue:#4263eb;--cyan:#38c9d6;--bg:#f6f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
+header{background:linear-gradient(120deg,#4263eb,#6578f5 55%,#39c9d6);color:white;padding:22px max(22px,calc((100% - 1120px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:22px;font-weight:850;letter-spacing:-1px}.brand small{display:block;font-size:11px;font-weight:500;opacity:.8;letter-spacing:1.5px;margin-top:4px}
+button{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}button:focus,input:focus{outline:3px solid #a9b8ff;outline-offset:2px}
+.admin-open{background:#fff;color:#425be8}.hero{max-width:1120px;margin:35px auto 10px}.hero h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 8px}.hero p{margin:0;color:#e8edff}
+main{max-width:1120px;margin:28px auto;padding:0 18px}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.bar h2{margin:0;font-size:21px}.pill{background:#e9edff;color:#405de6;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:17px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 5px 20px #1d31500a}.card{overflow:hidden}.product-art{height:145px;background:linear-gradient(135deg,#edf1ff,#e8fbfc);display:grid;place-items:center;font-size:48px}.card-body{padding:16px}.code{font-size:11px;color:#8993a5;font-weight:700}.card h3{margin:7px 0 10px;font-size:17px}.price{font-size:18px;font-weight:850;color:#405de6}.card button{width:100%;margin-top:14px;background:#edf1ff;color:#405de6}.lookup{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:22px}.lookup input{flex:1;min-width:180px;border:1px solid #dfe4ed;border-radius:10px;padding:12px;font-size:14px}.lookup-result{font-size:14px;color:#405de6;font-weight:800}.detail-content{line-height:1.7;color:#536078;white-space:pre-wrap}.detail-price{font-size:23px;color:#405de6;font-weight:850;margin:12px 0}.stock{font-size:12px;color:#7c879b;margin-top:6px}.empty{padding:55px 20px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #d8deea;border-radius:18px}
+footer{text-align:center;color:#9aa3b2;font-size:12px;padding:40px 10px}
+.overlay{display:none;position:fixed;inset:0;background:#10182c88;z-index:5;padding:18px;overflow:auto}.overlay.show{display:block}.modal{max-width:760px;margin:5vh auto;background:white;border-radius:22px;padding:22px;box-shadow:0 20px 70px #1118}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0}.close{background:#f0f2f7;color:#566176;padding:8px 12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{background:#f0f3f9;color:#657087}.tabs button.active{background:#e9edff;color:#405de6}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:12px;color:#6f7a8f;font-weight:700;margin:0 0 6px}.field input{width:100%;border:1px solid #dfe4ed;border-radius:10px;padding:12px;font-size:14px}.primary{background:linear-gradient(110deg,#4263eb,#39bfcf);color:white}.secondary{background:#eef1f7;color:#566176}.danger{background:#fff0f0;color:#d84b4b}.wide{width:100%;margin-top:14px}.admin-list{margin-top:18px;border-top:1px solid var(--line)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.row strong{display:block}.row small{color:var(--muted)}.row-actions{display:flex;gap:6px;flex-wrap:wrap}.row-actions button{padding:8px 10px;font-size:12px}.hint{font-size:12px;color:#8993a5;line-height:1.5;margin-top:12px}.balance{background:linear-gradient(120deg,#eef1ff,#e9fbfc);padding:16px;border-radius:14px;margin-bottom:16px}.balance b{font-size:22px;color:#405de6}
+@media(max-width:600px){.hero h1{font-size:27px}.formgrid{grid-template-columns:1fr}.modal{padding:17px}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">새학교 STORE<small>SAEHAKKYO · OFFICIAL SHOP</small></div><button class="admin-open" onclick="openAdmin()">관리자 모드</button></div>
+ <section class="hero"><h1>새학교의 가치를 담다.</h1><p>새학교의 특별한 물건을 포인트로 만나보세요.</p></section>
+</header>
+<main>
+ <section class="lookup"><strong>내 포인트 조회</strong><input id="lookupMemberId" placeholder="회원 번호 / 아이디 입력"><button class="primary" onclick="lookupPoints()">포인트 조회</button><span class="lookup-result" id="lookupResult"></span></section>
+ <div class="bar"><h2>전체 상품</h2><span class="pill" id="count">0개 상품</span></div>
+ <section class="grid" id="products"></section>
+</main>
+<footer>SAEHAKKYO STORE · 새학교운동중앙회</footer>
+
+<div class="overlay" id="detailOverlay" onclick="if(event.target===this)closeProductDetail()"><div class="modal"><div class="modal-head"><h2 id="detailTitle">상품 상세</h2><button class="close" onclick="closeProductDetail()">닫기 ✕</button></div><div class="product-art" id="detailIcon">🎁</div><div class="detail-content" id="detailCode"></div><div class="detail-price" id="detailPrice"></div><div class="detail-content" id="detailDescription"></div><div class="stock" id="detailStock"></div></div></div>
+<div class="overlay" id="adminOverlay">
+ <div class="modal">
+  <div class="modal-head"><h2>관리자 센터</h2><button class="close" onclick="closeAdmin()">닫기 ✕</button></div>
+  <div id="login">
+   <p>관리자 비밀번호를 입력하세요.</p>
+   <div class="field"><label>비밀번호</label><input id="pin" type="password" placeholder="관리자 비밀번호" onkeydown="if(event.key==='Enter')login()"></div>
+   <button class="primary wide" onclick="login()">로그인</button>
+  </div>
+  <div id="dashboard" style="display:none">
+   <div class="tabs"><button class="active" onclick="tab('goods',this)">상품 관리</button><button onclick="tab('members',this)">회원·포인트 관리</button><button onclick="tab('orders',this)">구매 신청 기록</button><button onclick="tab('settings',this)">설정</button></div>
+   <section id="goodsTab">
+    <h3>상품 등록 / 수정</h3>
+    <input type="hidden" id="editIndex">
+    <div class="formgrid">
+     <div class="field"><label>물건 이름</label><input id="pName" placeholder="예: 새학교 로고 볼펜"></div>
+     <div class="field"><label>가격 (포인트)</label><input id="pPrice" type="number" min="0" placeholder="예: 500"></div>
+     <div class="field"><label>품번</label><input id="pCode" placeholder="예: SH-001"></div>
+     <div class="field"><label>아이콘 (이모지)</label><input id="pIcon" placeholder="예: 🖊️"></div>
+     <div class="field"><label>재고 수량</label><input id="pStock" type="number" min="0" step="1" value="0" placeholder="예: 20"></div>
+     <div class="field" style="grid-column:1/-1"><label>상품 상세 설명</label><input id="pDescription" placeholder="상품 특징, 구성, 안내 사항 등을 입력하세요."></div>
+    </div>
+    <button class="primary wide" onclick="saveProduct()">상품 저장</button><button class="secondary wide" onclick="clearProduct()">입력 초기화</button>
+    <div class="admin-list" id="productAdminList"></div>
+   </section>
+   <section id="membersTab" style="display:none">
+    <h3>회원 추가</h3>
+    <div class="formgrid">
+     <div class="field"><label>회원 이름</label><input id="mName" placeholder="이름"></div>
+     <div class="field"><label>회원 번호 / 아이디</label><input id="mId" placeholder="예: SH-2027-001"></div>
+     <div class="field"><label>초기 포인트</label><input id="mPoints" type="number" min="0" value="0"></div>
+    </div>
+    <button class="primary wide" onclick="addMember()">회원 추가</button>
+    <div class="admin-list" id="memberAdminList"></div>
+   </section>
+   <section id="ordersTab" style="display:none">
+    <h3>구매 신청 기록</h3>
+    <p class="hint">신청된 상품, 회원, 신청 시각과 처리 상태를 확인할 수 있습니다.</p>
+    <div class="admin-list" id="orderAdminList"></div>
+   </section>
+   <section id="settingsTab" style="display:none">
+    <h3>관리자 설정</h3>
+    <div class="field"><label>새 관리자 비밀번호</label><input id="newPin" type="password" placeholder="새 비밀번호"></div>
+    <button class="primary wide" onclick="changePin()">비밀번호 변경</button>
+    <p class="hint">이 페이지는 브라우저 저장공간(localStorage)에 데이터를 보관하는 시제품입니다. 다른 기기와 데이터가 자동 동기화되지 않으며, 관리자 인증도 실제 보안 기능이 아닙니다.</p>
+   </section>
+  </div>
+ </div>
+</div>
+<script>
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let products=get('sh_products',[]),members=get('sh_members',[]),orders=get('sh_orders',[]),pin=localStorage.getItem('sh_pin')||'0714';
+const save=()=>{localStorage.setItem('sh_products',JSON.stringify(products));localStorage.setItem('sh_members',JSON.stringify(members));localStorage.setItem('sh_orders',JSON.stringify(orders));};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ document.getElementById('count').textContent=products.length+'개 상품';
+ document.getElementById('products').innerHTML=products.length?products.map((p,i)=>`<article class="card"><div class="product-art">${esc(p.icon||'🎁')}</div><div class="card-body"><div class="code">${esc(p.code)}</div><h3>${esc(p.name)}</h3><div class="price">${Number(p.price).toLocaleString('ko-KR')} P</div><div class="stock">남은 재고 ${Number(p.stock??0).toLocaleString('ko-KR')}개</div><button onclick="showProductDetail(${i})">상품상세 보기</button><button onclick="requestPurchase(${i})">구매 신청</button></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">아직 등록된 상품이 없어요.<br>관리자 모드에서 첫 상품을 등록해 보세요.</div>';
+ renderAdmin();
+}
+function lookupPoints(){const id=document.getElementById('lookupMemberId').value.trim();const out=document.getElementById('lookupResult');if(!id){out.textContent='회원 번호를 입력해 주세요.';return;}const m=members.find(x=>x.id.toLowerCase()===id.toLowerCase());out.textContent=m?`${m.name}님의 보유 포인트: ${Number(m.points).toLocaleString('ko-KR')} P`:'등록된 회원을 찾을 수 없습니다.';}
+function showProductDetail(i){const p=products[i];if(!p)return;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailIcon').textContent=p.icon||'🎁';document.getElementById('detailCode').textContent='품번: '+p.code;document.getElementById('detailPrice').textContent=Number(p.price).toLocaleString('ko-KR')+' P';document.getElementById('detailDescription').textContent=p.description||'등록된 상품 설명이 없습니다.';document.getElementById('detailStock').textContent='남은 재고: '+Number(p.stock??0).toLocaleString('ko-KR')+'개';document.getElementById('detailOverlay').classList.add('show');}
+function closeProductDetail(){document.getElementById('detailOverlay').classList.remove('show');}
+function openAdmin(){document.getElementById('adminOverlay').classList.add('show');}
+function closeAdmin(){document.getElementById('adminOverlay').classList.remove('show');}
+function login(){if(document.getElementById('pin').value!==pin){alert('비밀번호가 올바르지 않습니다.');return}document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block';renderAdmin();}
+function tab(which,btn){['goods','members','orders','settings'].forEach(x=>document.getElementById(x+'Tab').style.display=x===which?'block':'none');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function saveProduct(){
+ let name=document.getElementById('pName').value.trim(),price=Number(document.getElementById('pPrice').value),code=document.getElementById('pCode').value.trim(),icon=document.getElementById('pIcon').value.trim()||'🎁',stock=Number(document.getElementById('pStock').value),description=document.getElementById('pDescription').value.trim(),idx=document.getElementById('editIndex').value;
+ if(!name||!code||document.getElementById('pPrice').value===''||price<0||!Number.isInteger(stock)||stock<0){alert('물건 이름, 가격, 품번, 재고 수량을 확인해 주세요.');return}
+ if(products.some((p,i)=>p.code.toLowerCase()===code.toLowerCase()&&String(i)!==idx)){alert('이미 사용 중인 품번입니다.');return}
+ let item={name,price,code,icon,stock,description};if(idx==='')products.push(item);else products[Number(idx)]=item;
+ save();clearProduct();render();
+}
+function clearProduct(){document.getElementById('pName').value='';document.getElementById('pPrice').value='';document.getElementById('pCode').value='';document.getElementById('pIcon').value='';document.getElementById('pStock').value='0';document.getElementById('pDescription').value='';document.getElementById('editIndex').value='';}
+function editProduct(i){let p=products[i];document.getElementById('pName').value=p.name;document.getElementById('pPrice').value=p.price;document.getElementById('pCode').value=p.code;document.getElementById('pIcon').value=p.icon;document.getElementById('pStock').value=p.stock??0;document.getElementById('pDescription').value=p.description||'';document.getElementById('editIndex').value=i;window.scrollTo({top:0,behavior:'smooth'});}
+function deleteProduct(i){if(confirm('이 상품을 삭제할까요?')){products.splice(i,1);save();render();}}
+function addMember(){let name=document.getElementById('mName').value.trim(),id=document.getElementById('mId').value.trim(),points=Number(document.getElementById('mPoints').value);if(!name||!id||document.getElementById('mPoints').value===''||points<0){alert('회원 정보와 포인트를 확인해 주세요.');return}if(members.some(m=>m.id.toLowerCase()===id.toLowerCase())){alert('이미 등록된 회원 번호입니다.');return}members.push({name,id,points});save();document.getElementById('mName').value='';document.getElementById('mId').value='';document.getElementById('mPoints').value='0';renderAdmin();}
+function adjustPoints(i){let raw=prompt(members[i].name+'님의 포인트 변경량을 입력하세요. (예: 500 또는 -100)');if(raw===null)return;let n=Number(raw);if(!Number.isInteger(n)){alert('정수로 입력해 주세요.');return}if(members[i].points+n<0){alert('포인트는 0보다 작을 수 없습니다.');return}members[i].points+=n;save();renderAdmin();}
+function deleteMember(i){if(confirm('회원을 삭제할까요?')){members.splice(i,1);save();renderAdmin();}}
+function renderAdmin(){
+ let pl=document.getElementById('productAdminList'),ml=document.getElementById('memberAdminList');if(!pl)return;
+ pl.innerHTML=products.map((p,i)=>`<div class="row"><div><strong>${esc(p.name)}</strong><small>${esc(p.code)} · ${p.price} P · 재고 ${Number(p.stock??0)}개</small></div><div class="row-actions"><button class="secondary" onclick="editProduct(${i})">수정</button><button class="danger" onclick="deleteProduct(${i})">삭제</button></div></div>`).join('')||'<p class="hint">등록된 상품이 없습니다.</p>';
+ ml.innerHTML=members.map((m,i)=>`<div class="row"><div><strong>${esc(m.name)} <small>(${esc(m.id)})</small></strong><small>${Number(m.points).toLocaleString('ko-KR')} P</small></div><div class="row-actions"><button class="secondary" onclick="adjustPoints(${i})">포인트 조정</button><button class="danger" onclick="deleteMember(${i})">삭제</button></div></div>`).join('')||'<p class="hint">등록된 회원이 없습니다.</p>';
+ let ol=document.getElementById('orderAdminList');
+ if(ol) ol.innerHTML=orders.map((o,i)=>`<div class="row"><div><strong>${esc(o.productName)} · ${Number(o.price).toLocaleString('ko-KR')} P</strong><small>${esc(o.memberName)} (${esc(o.memberId)}) · ${esc(o.createdAt)}<br>신청번호 ${esc(o.id)} · 상태: ${esc(o.status)}</small></div><div class="row-actions"><button class="secondary" onclick="updateOrderStatus(${i},'처리 완료')">완료</button><button class="secondary" onclick="updateOrderStatus(${i},'취소')">취소</button><button class="danger" onclick="deleteOrder(${i})">삭제</button></div></div>`).join('')||'<p class="hint">아직 구매 신청이 없습니다.</p>';
+}
+
+function requestPurchase(i){
+ const p=products[i];
+ if(!p)return;
+ const memberId=prompt('회원 번호 / 아이디를 입력해 주세요.');
+ if(memberId===null)return;
+ const member=members.find(m=>m.id.toLowerCase()===memberId.trim().toLowerCase());
+ if(!member){alert('등록된 회원을 찾을 수 없습니다. 관리자에게 회원 등록을 요청해 주세요.');return;}
+ if(!confirm(`${member.name}님, "${p.name}" 구매를 신청할까요?\n가격: ${Number(p.price).toLocaleString('ko-KR')} P\n현재 보유 포인트: ${Number(member.points).toLocaleString('ko-KR')} P`))return;
+ const order={id:'REQ-'+Date.now(),productName:p.name,productCode:p.code,price:Number(p.price),memberName:member.name,memberId:member.id,createdAt:new Date().toLocaleString('ko-KR'),status:Number(p.stock??0)>0?'신청 접수':'재고 확인 필요'};
+ orders.unshift(order);
+ localStorage.setItem('sh_orders',JSON.stringify(orders));
+ alert(Number(p.stock??0)>0?'구매 신청이 접수되었습니다. 관리자 확인 후 처리됩니다.':'구매 신청이 접수되었습니다. 현재 재고가 0개라 관리자가 재고를 확인한 뒤 처리합니다.');
+ renderAdmin();
+}
+function updateOrderStatus(i,status){
+ orders[i].status=status;
+ localStorage.setItem('sh_orders',JSON.stringify(orders));
+ renderAdmin();
+}
+function deleteOrder(i){
+ if(confirm('이 신청 기록을 삭제할까요?')){
+  orders.splice(i,1);
+  localStorage.setItem('sh_orders',JSON.stringify(orders));
+  renderAdmin();
+ }
+}
+function changePin(){let v=document.getElementById('newPin').value.trim();if(v.length<4){alert('비밀번호는 4자 이상으로 입력해 주세요.');return}pin=v;localStorage.setItem('sh_pin',pin);document.getElementById('newPin').value='';alert('이 브라우저의 관리자 비밀번호가 변경되었습니다.');}
+render();
+</script>
+</body></html>
